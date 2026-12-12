@@ -204,7 +204,7 @@
   .icon-btn:active{transform:scale(.93)}
   .icon-btn svg{width:20px;height:20px;flex:0 0 auto}
   /* 게임 중 나가기: 화살표만으로는 못 알아봐서 글자를 함께 보여준다 */
-  .exit-btn{flex:0 0 auto; white-space:nowrap; color:var(--bad); font-size:15px}
+  .exit-btn{flex:0 0 auto; white-space:nowrap; color:var(--ink); font-size:15px}
   .level-badge{min-width:0}
   .level-badge>span:last-child{overflow:hidden; text-overflow:ellipsis}
   .score-pill{flex:0 0 auto}
@@ -357,6 +357,15 @@
   .ctl svg{width:19px;height:19px;flex:0 0 auto}
   .ctl.primary{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff}
   .ctl:disabled{opacity:.45; cursor:default}
+  .controls .ctl{white-space:nowrap; min-width:0}
+  .controls .ctl span{overflow:hidden; text-overflow:ellipsis}
+  .ctl.exit-ctl{color:var(--ink)}
+  .hint-count{flex:0 0 auto; background:linear-gradient(135deg,#ffb84d,#ff7d9c); color:#fff; border-radius:999px;
+    min-width:25px; height:25px; padding:0 7px; display:inline-grid; place-items:center;
+    font-family:"Jua",sans-serif; font-size:15px; line-height:1; box-shadow:0 3px 8px rgba(239,93,122,.4)}
+  .ctl.hint-bump{animation:hintBump .55s ease}
+  @keyframes hintBump{35%{transform:scale(1.14) rotate(-2deg)}65%{transform:scale(.96)}}
+  @media (prefers-reduced-motion: reduce){.ctl.hint-bump{animation:none}}
   .chips{flex:0 0 auto; width:min(94vw,470px); margin:0 auto; display:flex; gap:6px; min-height:30px; align-items:center; justify-content:center}
   .chip{flex:1; min-width:0; text-align:center; background:rgba(255,255,255,.4); color:var(--ink-soft);
     border:2px dashed rgba(255,255,255,.65); border-radius:999px; padding:4px 2px; font-size:12.5px; font-weight:900;
@@ -510,7 +519,7 @@
   .icon-btn:active{transform:scale(.93)}
   .icon-btn svg{width:20px;height:20px;flex:0 0 auto}
   /* 게임 중 나가기: 화살표만으로는 못 알아봐서 글자를 함께 보여준다 */
-  .exit-btn{flex:0 0 auto; white-space:nowrap; color:var(--bad); font-size:15px}
+  .exit-btn{flex:0 0 auto; white-space:nowrap; color:var(--ink); font-size:15px}
   .level-badge{min-width:0}
   .level-badge>span:last-child{overflow:hidden; text-overflow:ellipsis}
   .score-pill{flex:0 0 auto}
@@ -1100,10 +1109,6 @@
   <!-- 게임 -->
   <section id="screen-game" class="screen hidden" aria-label="게임">
     <div class="topbar">
-      <button type="button" class="icon-btn exit-btn" id="btn-back" aria-label="나가기">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
-        <span id="exit-label">나가기</span>
-      </button>
       <div class="level-badge" id="level-badge"></div>
       <div class="score-pill" id="score-pill">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
@@ -1138,17 +1143,17 @@
     <div class="question-panel" id="question-panel"></div>
 
     <div class="controls">
-      <button type="button" class="ctl primary" id="btn-listen">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6.5 9H3v6h3.5L11 19z" fill="currentColor" stroke="none"/><path d="M15 9.5a4 4 0 010 5M17.5 7a7.5 7.5 0 010 10"/></svg>
-        <span id="listen-label">듣기</span>
-      </button>
-      <button type="button" class="ctl" id="btn-hint">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9c.7.5 1 1.2 1.1 2.1h4.8c.1-.9.4-1.6 1.1-2.1A6 6 0 0012 3z"/></svg>
-        <span id="hint-label">힌트</span>
-      </button>
       <button type="button" class="ctl" id="btn-new">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.3-5.6M20 3v4.5h-4.5"/></svg>
         <span id="new-label">새 판</span>
+      </button>
+      <button type="button" class="ctl" id="btn-hint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9c.7.5 1 1.2 1.1 2.1h4.8c.1-.9.4-1.6 1.1-2.1A6 6 0 0012 3z"/></svg>
+        <span id="hint-label">힌트</span><span class="hint-count" id="hint-count">3</span>
+      </button>
+      <button type="button" class="ctl exit-ctl" id="btn-back" aria-label="나가기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        <span id="exit-label">나가기</span>
       </button>
     </div>
 
@@ -1227,6 +1232,7 @@
       <li><span class="num">1</span><span id="howto-1"></span></li>
       <li><span class="num">2</span><span id="howto-2"></span></li>
       <li><span class="num">3</span><span id="howto-3"></span></li>
+      <li><span class="num">4</span><span id="howto-4"></span></li>
     </ol>
     <div class="sheet-btns">
       <button type="button" class="ctl primary" id="btn-howto-close"></button>
@@ -1304,7 +1310,7 @@ loginNote:"한 번 로그인하면 이 기기에서 자동으로 로그인돼요
 levelTitle:"급수 선택",levelSub:"발음을 듣고, 5×5 글자판에서 한 문제씩 찾아요!",ranking:"랭킹",logout:"로그아웃",
 howtoTitle:"이렇게 놀아요",howto1:"발음을 <b>듣기</b>",
 howto2:"첫 글자부터 끝 글자까지 <b>드래그</b> · 문제당 10초",
-howto3:"한 번 틀리면 <b>발음</b> 다시 · 두 번 틀리면 <b>뜻</b> 공개 · 스테이지에서 3번 틀리면 오버",
+howto3:"한 번 틀리면 <b>발음</b> 다시 · 두 번 틀리면 <b>뜻</b> 공개 · 스테이지에서 3번 틀리면 오버",howto4:"힌트는 <b>기본 3개</b> · 누르면 1개 사용 · <b>5문제 연속</b> 맞히면 1개 추가",
 howtoTip:"문제당 10초 · 스테이지에서 3번 틀리면 오버 · 틀리면 힌트 문장!",back:"급수",combo:"콤보",
 progress:"문제 {n} / 5",question:"문제 {n} / 5",listenAgain:"듣기",hintBtn:"힌트",newGame:"새 판",close:"닫기",
 statusListen:"발음을 듣고 글자판에서 찾아보세요 · {len}글자",statusWrong1:"아쉬워요! 기회가 한 번 남았어요.",
@@ -1338,9 +1344,9 @@ loginNote:"Once you log in, this device remembers you.<br />Hints are translated
 levelTitle:"Which level shall we play?",levelSub:"Listen and find one word at a time on the 5×5 board!",ranking:"Ranking",logout:"Log out",
 howtoTitle:"How to play",howto1:"Each question plays a <b>clear announcer voice</b> automatically. Start right away!",
 howto2:"Drag from the <b>first letter to the last</b> · 10 seconds each",
-howto3:"Miss once, hear the <b>pronunciation</b> again · miss twice, see the <b>meaning</b> · 3 misses in a stage is game over",
+howto3:"Miss once, hear the <b>pronunciation</b> again · miss twice, see the <b>meaning</b> · 3 misses in a stage is game over",howto4:"Hints start at <b>3</b> · each use costs 1 · get <b>5 in a row</b> right to earn 1 more",
 howtoTip:"10 seconds each · 3 misses in a stage is game over · hint if you miss!",back:"Levels",combo:"Combo",
-progress:"Question {n} / 5",question:"Question {n} / 5",listenAgain:"Listen again",hintBtn:"Hint sentence",newGame:"New game",close:"Close",
+progress:"Question {n} / 5",question:"Question {n} / 5",listenAgain:"Listen again",hintBtn:"Hint",newGame:"New game",close:"Close",
 statusListen:"Listen and find it on the board · {len} letters",statusWrong1:"So close! One chance left.",
 statusFirst:"First letter ‘{ch}’ · {len} letters in all",heartsAria:"{n} chances left",
 bubblePresent:"<b>Question {n}/5!</b> Listen carefully.",dir1:"Words hide <b>across and down</b>.",
@@ -1372,9 +1378,9 @@ loginNote:"Đăng nhập một lần, thiết bị sẽ tự nhớ bạn.<br />G
 levelTitle:"Chơi cấp nào đây?",levelSub:"Nghe và tìm từng từ trên bảng 5×5!",ranking:"Xếp hạng",logout:"Đăng xuất",
 howtoTitle:"Cách chơi",howto1:"Mỗi câu hỏi tự phát <b>giọng phát thanh viên rõ ràng</b>. Chơi ngay nhé!",
 howto2:"Kéo từ <b>chữ đầu đến chữ cuối</b> · 10 giây mỗi câu",
-howto3:"Sai một lần nghe lại <b>phát âm</b> · sai hai lần xem <b>nghĩa</b> · sai 3 lần trong một màn là thua",
+howto3:"Sai một lần nghe lại <b>phát âm</b> · sai hai lần xem <b>nghĩa</b> · sai 3 lần trong một màn là thua",howto4:"Gợi ý có <b>3 lượt</b> · dùng 1 lần mất 1 · đúng <b>5 câu liên tiếp</b> được thêm 1",
 howtoTip:"Mỗi câu 10 giây · sai 3 lần trong một màn là thua · sai có gợi ý!",back:"Cấp độ",combo:"Combo",
-progress:"Câu {n} / 5",question:"Câu {n} / 5",listenAgain:"Nghe lại",hintBtn:"Câu gợi ý",newGame:"Ván mới",close:"Đóng",
+progress:"Câu {n} / 5",question:"Câu {n} / 5",listenAgain:"Nghe lại",hintBtn:"Gợi ý",newGame:"Ván mới",close:"Đóng",
 statusListen:"Nghe và tìm trên bảng · {len} chữ",statusWrong1:"Tiếc quá! Còn một cơ hội.",
 statusFirst:"Chữ đầu là ‘{ch}’ · tổng {len} chữ",heartsAria:"Còn {n} cơ hội",
 bubblePresent:"<b>Câu {n}/5!</b> Nghe kỹ nhé.",dir1:"Từ ẩn theo <b>ngang và dọc</b>.",
@@ -1406,9 +1412,9 @@ loginNote:"登录一次后，此设备会自动登录。<br />提示会翻译成
 levelTitle:"玩哪个等级？",levelSub:"听发音，在5×5字盘里逐题寻找！",ranking:"排行榜",logout:"退出登录",
 howtoTitle:"玩法",howto1:"每道题会自动播放<b>清晰的播音员发音</b>，马上就能玩！",
 howto2:"从<b>第一个字拖到最后一个字</b> · 每题10秒",
-howto3:"错一次再听<b>发音</b> · 错两次看<b>意思</b> · 一关错3次就结束",
+howto3:"错一次再听<b>发音</b> · 错两次看<b>意思</b> · 一关错3次就结束",howto4:"提示有 <b>3个</b> · 用一次少1个 · <b>连对5题</b>多1个",
 howtoTip:"每题10秒 · 一关错3次就结束 · 答错有提示！",back:"等级",combo:"连击",
-progress:"第 {n} / 5 题",question:"第 {n} / 5 题",listenAgain:"再听一次",hintBtn:"提示句子",newGame:"新一局",close:"关闭",
+progress:"第 {n} / 5 题",question:"第 {n} / 5 题",listenAgain:"再听一次",hintBtn:"提示",newGame:"新一局",close:"关闭",
 statusListen:"听发音，在字盘里找 · 共{len}个字",statusWrong1:"好可惜！还剩一次机会。",
 statusFirst:"第一个字是‘{ch}’ · 共{len}个字",heartsAria:"还剩 {n} 次机会",
 bubblePresent:"<b>第 {n}/5 题！</b>仔细听。",dir1:"单词藏在<b>横向和竖向</b>。",
@@ -1440,9 +1446,9 @@ loginNote:"一度ログインすると、この端末で自動ログインされ
 levelTitle:"どのレベルで遊ぶ？",levelSub:"発音を聞いて、5×5の文字盤で1問ずつ探そう！",ranking:"ランキング",logout:"ログアウト",
 howtoTitle:"遊び方",howto1:"問題が出ると<b>アナウンサーの明瞭な発音</b>が自動で流れます。すぐ遊べます！",
 howto2:"<b>最初の文字から最後の文字まで</b>ドラッグ · 1問10秒",
-howto3:"1回間違えると<b>発音</b>をもう一度 · 2回間違えると<b>意味</b>を表示 · ステージで3回間違えるとオーバー",
+howto3:"1回間違えると<b>発音</b>をもう一度 · 2回間違えると<b>意味</b>を表示 · ステージで3回間違えるとオーバー",howto4:"ヒントは<b>3つ</b>から · 使うと1つ減る · <b>5問連続</b>正解で1つ追加",
 howtoTip:"1問10秒 · ステージで3回間違えるとオーバー · ヒントあり！",back:"レベル",combo:"コンボ",
-progress:"問題 {n} / 5",question:"問題 {n} / 5",listenAgain:"もう一度聞く",hintBtn:"ヒント文",newGame:"新しいゲーム",close:"閉じる",
+progress:"問題 {n} / 5",question:"問題 {n} / 5",listenAgain:"もう一度聞く",hintBtn:"ヒント",newGame:"新しいゲーム",close:"閉じる",
 statusListen:"発音を聞いて文字盤で探そう · {len}文字",statusWrong1:"惜しい！チャンスはあと1回。",
 statusFirst:"最初の文字は「{ch}」· 全部で{len}文字",heartsAria:"残りチャンス {n}回",
 bubblePresent:"<b>問題 {n}/5！</b>よく聞いてね。",dir1:"言葉は<b>横と縦</b>に隠れています。",
@@ -1474,7 +1480,7 @@ loginNote:"Нэг удаа нэвтэрвэл энэ төхөөрөмж таны
 levelTitle:"Аль түвшнээр тоглох вэ?",levelSub:"Сонсож, 5×5 самбараас нэг нэгээр нь ол!",ranking:"Эрэмбэ",logout:"Гарах",
 howtoTitle:"Хэрхэн тоглох вэ",howto1:"Асуулт бүрд <b>тодорхой нэвтрүүлэгчийн дуудлага</b> автоматаар сонсогдоно. Шууд эхэл!",
 howto2:"<b>Эхний үсгээс сүүлчийн үсэг хүртэл</b> чир · асуулт бүр 10 секунд",
-howto3:"Нэг удаа алдвал <b>дуудлагыг</b> дахин · хоёр удаа алдвал <b>утгыг</b> харна · нэг үед 3 удаа алдвал дуусна",
+howto3:"Нэг удаа алдвал <b>дуудлагыг</b> дахин · хоёр удаа алдвал <b>утгыг</b> харна · нэг үед 3 удаа алдвал дуусна",howto4:"Зөвлөгөө <b>3</b>-аас эхэлнэ · хэрэглэхэд 1 хасна · <b>дараалсан 5</b> зөв бол 1 нэмнэ",
 howtoTip:"Асуулт бүр 10 секунд · нэг үед 3 удаа алдвал дуусна · зөвлөгөө бий!",back:"Түвшин",combo:"Комбо",
 progress:"Асуулт {n} / 5",question:"Асуулт {n} / 5",listenAgain:"Дахин сонсох",hintBtn:"Зөвлөгөө",newGame:"Шинэ тоглоом",close:"Хаах",
 statusListen:"Сонсож самбараас ол · {len} үсэг",statusWrong1:"Харамсалтай! Нэг боломж үлдлээ.",
@@ -1508,9 +1514,9 @@ loginNote:"Bir marta kirsangiz, bu qurilma sizni eslab qoladi.<br />Maslahat mam
 levelTitle:"Qaysi darajada o'ynaymiz?",levelSub:"Tinglab, 5×5 taxtada bittadan top!",ranking:"Reyting",logout:"Chiqish",
 howtoTitle:"Qanday o'ynaladi",howto1:"Har bir savolda <b>aniq diktor talaffuzi</b> avtomatik eshitiladi. Darhol boshlang!",
 howto2:"So'zning <b>birinchi harfidan oxirgi harfigacha</b> torting · har savol 10 soniya",
-howto3:"Bir marta xato — <b>talaffuz</b> qayta · ikki marta xato — <b>ma'no</b> ko'rinadi · bosqichda 3 xato — o'yin tugaydi",
+howto3:"Bir marta xato — <b>talaffuz</b> qayta · ikki marta xato — <b>ma'no</b> ko'rinadi · bosqichda 3 xato — o'yin tugaydi",howto4:"Maslahat <b>3 ta</b>dan boshlanadi · ishlatsangiz 1 kamayadi · <b>ketma-ket 5</b> to'g'ri topsangiz 1 qo'shiladi",
 howtoTip:"Har savol 10 soniya · bosqichda 3 xato — o'yin tugaydi · maslahat bor!",back:"Daraja",combo:"Kombo",
-progress:"Savol {n} / 5",question:"Savol {n} / 5",listenAgain:"Qayta tinglash",hintBtn:"Maslahat gap",newGame:"Yangi o'yin",close:"Yopish",
+progress:"Savol {n} / 5",question:"Savol {n} / 5",listenAgain:"Qayta tinglash",hintBtn:"Maslahat",newGame:"Yangi o'yin",close:"Yopish",
 statusListen:"Tinglab taxtadan top · {len} harf",statusWrong1:"Afsus! Bitta imkoniyat qoldi.",
 statusFirst:"Birinchi harf ‘{ch}’ · jami {len} harf",heartsAria:"{n} imkoniyat qoldi",
 bubblePresent:"<b>Savol {n}/5!</b> Diqqat bilan tinglang.",dir1:"So'zlar <b>gorizontal va vertikal</b> yashiringan.",
@@ -1542,9 +1548,9 @@ loginNote:"เข้าสู่ระบบครั้งเดียว อ�
 levelTitle:"เล่นระดับไหนดี?",levelSub:"ฟังเสียงแล้วหาทีละคำบนกระดาน 5×5!",ranking:"อันดับ",logout:"ออกจากระบบ",
 howtoTitle:"วิธีเล่น",howto1:"ทุกข้อจะมี<b>เสียงผู้ประกาศชัดเจน</b>เล่นอัตโนมัติ เริ่มได้ทันที!",
 howto2:"ลากจาก<b>ตัวอักษรแรกถึงตัวสุดท้าย</b> · ข้อละ 10 วินาที",
-howto3:"ผิดครั้งเดียวฟัง<b>เสียง</b>อีกครั้ง · ผิดสองครั้งดู<b>ความหมาย</b> · ผิด 3 ครั้งในด่านเดียวจบเกม",
+howto3:"ผิดครั้งเดียวฟัง<b>เสียง</b>อีกครั้ง · ผิดสองครั้งดู<b>ความหมาย</b> · ผิด 3 ครั้งในด่านเดียวจบเกม",howto4:"คำใบ้เริ่มที่ <b>3</b> · ใช้ครั้งละ 1 · ตอบถูก <b>5 ข้อติดกัน</b> ได้เพิ่ม 1",
 howtoTip:"ข้อละ 10 วินาที · ผิด 3 ครั้งในด่านเดียวจบเกม · มีคำใบ้!",back:"ระดับ",combo:"คอมโบ",
-progress:"ข้อ {n} / 5",question:"ข้อ {n} / 5",listenAgain:"ฟังอีกครั้ง",hintBtn:"ประโยคใบ้",newGame:"เกมใหม่",close:"ปิด",
+progress:"ข้อ {n} / 5",question:"ข้อ {n} / 5",listenAgain:"ฟังอีกครั้ง",hintBtn:"คำใบ้",newGame:"เกมใหม่",close:"ปิด",
 statusListen:"ฟังแล้วหาในกระดาน · {len} ตัวอักษร",statusWrong1:"น่าเสียดาย! เหลือโอกาสอีกครั้งเดียว",
 statusFirst:"ตัวแรกคือ ‘{ch}’ · ทั้งหมด {len} ตัว",heartsAria:"เหลือโอกาส {n} ครั้ง",
 bubblePresent:"<b>ข้อ {n}/5!</b> ฟังดี ๆ นะ",dir1:"คำซ่อนในแนว<b>นอนและตั้ง</b>",
@@ -1576,9 +1582,9 @@ loginNote:"Sekali masuk, perangkat ini mengingat Anda.<br />Petunjuk diterjemahk
 levelTitle:"Main level apa?",levelSub:"Dengarkan dan temukan satu per satu di papan 5×5!",ranking:"Peringkat",logout:"Keluar",
 howtoTitle:"Cara bermain",howto1:"Setiap soal memutar <b>suara penyiar yang jelas</b> otomatis. Langsung mulai!",
 howto2:"Seret dari <b>huruf pertama sampai huruf terakhir</b> · 10 detik per soal",
-howto3:"Salah sekali dengar <b>pengucapan</b> lagi · salah dua kali lihat <b>artinya</b> · 3 kali salah dalam satu tahap, permainan berakhir",
+howto3:"Salah sekali dengar <b>pengucapan</b> lagi · salah dua kali lihat <b>artinya</b> · 3 kali salah dalam satu tahap, permainan berakhir",howto4:"Petunjuk mulai dari <b>3</b> · sekali pakai berkurang 1 · benar <b>5 beruntun</b> dapat 1 lagi",
 howtoTip:"10 detik per soal · 3 kali salah dalam satu tahap berakhir · ada petunjuk!",back:"Level",combo:"Kombo",
-progress:"Soal {n} / 5",question:"Soal {n} / 5",listenAgain:"Dengar lagi",hintBtn:"Kalimat petunjuk",newGame:"Permainan baru",close:"Tutup",
+progress:"Soal {n} / 5",question:"Soal {n} / 5",listenAgain:"Dengar lagi",hintBtn:"Petunjuk",newGame:"Permainan baru",close:"Tutup",
 statusListen:"Dengarkan dan temukan di papan · {len} huruf",statusWrong1:"Sayang sekali! Satu kesempatan tersisa.",
 statusFirst:"Huruf pertama ‘{ch}’ · total {len} huruf",heartsAria:"{n} kesempatan tersisa",
 bubblePresent:"<b>Soal {n}/5!</b> Dengarkan baik-baik.",dir1:"Kata tersembunyi <b>mendatar dan menurun</b>.",
@@ -1615,6 +1621,7 @@ var UI_SHORT = {
   id:{home:"Ke awal",confirm:"OK",edit:"Edit info",howto:"Cara bermain",stage:"Tahap",continueBtn:"Lanjut",nextStage:"Tahap berikutnya",stageStart:"Mulai tahap {n}",learned:"Sudah belajar {n}/{total}",timeout:"Waktu habis! Jawabannya {word}",wrongBook:"Kata yang salah",wrongOnce:"Salah sekali",wrongTwice:"Salah dua kali",wrongEmpty:"Belum ada kata salah. Hebat!",stageOver:"Tahap Berakhir",retry:"Coba lagi",overAsk:"Coba lagi, atau kembali ke awal?",bgm:"Musik latar",bgmTap:"Nyalakan musik",rankView:"Lihat peringkat",myRank:"Peringkatku {n} · {score} poin",playBtn:"Mulai",mainNote:"Ubah level dan suara di Edit info",history:"Riwayat belajar",historyShort:"Riwayat",wrongShort:"Kata salah",histEmpty:"Belum ada riwayat belajar. Mulai main yuk!",histWords:"Kata yang dikuasai",histStages:"Riwayat tahap",histWrong:"{n} kata salah",histMore:"+{n} lagi",statWords:"Kata dikuasai",statStages:"Tahap selesai",statStars:"Bintang",nowBadge:"Level saat ini",histNoWords:"Belum ada kata yang dikuasai",histNoStages:"Belum ada tahap selesai"}
 };
 var EXIT_LABEL = {ko:"나가기",en:"Exit",vi:"Thoát",zh:"退出",ja:"やめる",mn:"Гарах",uz:"Chiqish",th:"ออก",id:"Keluar"};
+var HINT_EARNED_LABEL = {ko:"힌트 +1",en:"Hint +1",vi:"Gợi ý +1",zh:"提示 +1",ja:"ヒント +1",mn:"Зөвлөгөө +1",uz:"Maslahat +1",th:"คำใบ้ +1",id:"Petunjuk +1"};
 function ts(key, params){
   var str = (UI_SHORT[currentLang] && UI_SHORT[currentLang][key]) || UI_SHORT.ko[key] || key;
   if(params) for(var k in params) str = str.split("{"+k+"}").join(params[k]);
@@ -2518,12 +2525,12 @@ function applyI18n(){
   $("btn-howto").setAttribute("aria-label", ts("howto"));
   $("btn-howto").setAttribute("title", ts("howto"));
   $("howto-title").textContent = ts("howto");
-  setHTML("#howto-1","howto1"); setHTML("#howto-2","howto2"); setHTML("#howto-3","howto3");
+  setHTML("#howto-1","howto1"); setHTML("#howto-2","howto2"); setHTML("#howto-3","howto3"); setHTML("#howto-4","howto4");
   setText("#btn-howto-close","close");
   $("exit-label").textContent = EXIT_LABEL[currentLang] || EXIT_LABEL.ko;
   $("btn-back").setAttribute("aria-label", EXIT_LABEL[currentLang] || EXIT_LABEL.ko);
-  setText("#listen-label","listenAgain");
   setText("#hint-label","hintBtn"); setText("#new-label","newGame");
+  if(typeof state !== "undefined" && state) updateHintUI();
   setText("#ranking-title","rankTitle"); setText("#btn-ranking-close","close");
   $("btn-home").textContent = ts("home");
   $("btn-again").textContent = ts("nextStage");
@@ -3127,7 +3134,7 @@ function maskGuide(word){
 var state = {
   level:1, stage:1, stageWrongs:0, words:[], grid:[], current:0, chances:2, locked:false, playing:false,
   score:0, shownScore:0, combo:0, comboDeadline:0, comboTimer:null,
-  correctCount:0, hintUsed:0, bonusTotal:0, baseTotal:0,
+  correctCount:0, hintUsed:0, hints:3, hintStreak:0, bonusTotal:0, baseTotal:0,
   pendingStart:null, dragStart:null, dragPath:[], dragging:false,
   session:0, saved:false, qExpr:"idle", qStatus:""
 };
@@ -3279,7 +3286,7 @@ function renderQuestion(breakHeart){
     + heartsHTML(breakHeart)
     + '<button type="button" class="replay-btn" id="btn-replay" aria-label="' + t("listenAgain") + '">' + SPEAKER_SVG + '</button>';
   $("btn-replay").addEventListener("click", function(){ replayCurrent(); });
-  $("btn-hint").disabled = state.locked || word.hint;
+  updateHintUI();
 }
 function renderChips(){}
 function updateScoreUI(animate){
@@ -3315,6 +3322,31 @@ function breakCombo(){
   clearInterval(state.comboTimer); state.comboTimer = null;
   updateComboUI();
 }
+/* 힌트: 기본 3개 보유, 누르면 1개 소진, 5문제 연속 맞히면 1개 추가.
+   보유 개수와 연속 정답은 스테이지·새 판을 넘어 이어지고 사용자별로 저장된다. */
+function loadHintState(){
+  var p = getProgress();
+  state.hints = (typeof p.hints === "number" && isFinite(p.hints)) ? Math.max(0, Math.floor(p.hints)) : 3;
+  state.hintStreak = (typeof p.hintStreak === "number" && isFinite(p.hintStreak))
+    ? Math.min(4, Math.max(0, Math.floor(p.hintStreak))) : 0;
+}
+function saveHintState(){
+  var p = getProgress();
+  p.hints = state.hints; p.hintStreak = state.hintStreak;
+  saveProgress(p);
+}
+function resetHintStreak(){
+  if(state.hintStreak !== 0){ state.hintStreak = 0; saveHintState(); }
+}
+function updateHintUI(animate){
+  var btn = $("btn-hint"), count = $("hint-count");
+  if(!btn || !count) return;
+  count.textContent = state.hints;
+  var word = currentWord();
+  btn.disabled = state.locked || !word || word.hint || state.hints <= 0;
+  btn.setAttribute("aria-label", t("hintBtn") + " " + state.hints);
+  if(animate){ btn.classList.remove("hint-bump"); void btn.offsetWidth; btn.classList.add("hint-bump"); }
+}
 
 /* ================= 문제 진행 (한 문제씩) ================= */
 function startGame(level, stage){
@@ -3336,6 +3368,7 @@ function startGame(level, stage){
   state.current = 0; state.chances = 2; state.locked = false; state.playing = true;
   state.score = 0; state.shownScore = 0; state.combo = 0; state.correctCount = 0;
   state.hintUsed = 0; state.bonusTotal = 0; state.baseTotal = 0; state.saved = false;
+  loadHintState();
   state.pendingStart = null; state.dragStart = null; state.dragPath = []; state.dragging = false;
   clearInterval(state.comboTimer); state.comboTimer = null;
 
@@ -3346,7 +3379,7 @@ function startGame(level, stage){
   var meta = LEVEL_META[level];
   $("level-badge").innerHTML = charHTML(meta.char,"idle") + "<span>" + t("rankLevel",{n:level}) + " · " + ts("stage") + " " + state.stage + "</span>";
   $("score-num").textContent = "0";
-  renderBoard(); updateComboUI(); renderStageHearts();
+  renderBoard(); updateComboUI(); renderStageHearts(); updateHintUI();
   presentQuestion(true);
 }
 function renderStageHearts(){
@@ -3489,6 +3522,10 @@ function onCorrect(path){
   recordCorrect(word);
   word.found = true;
   state.correctCount++;
+  state.hintStreak++;
+  var hintEarned = false;
+  if(state.hintStreak >= 5){ state.hintStreak = 0; state.hints++; hintEarned = true; }
+  saveHintState();
   state.pendingStart = null;
   hideHintToast();
 
@@ -3512,15 +3549,20 @@ function onCorrect(path){
   celebrateSparkles(cx, cy, state.combo >= 3 ? 20 : 14);
   scorePopup(mid, "+" + (base + bonus), 34);
   if(bonus > 0) setTimeout(function(){ scorePopup(mid, t("combo") + " ×" + state.combo + " +" + bonus, 20); }, 260);
+  if(hintEarned){
+    var earnedLabel = HINT_EARNED_LABEL[currentLang] || HINT_EARNED_LABEL.ko;
+    setTimeout(function(){ scorePopup(mid, earnedLabel, 24); updateHintUI(true); SFX.hint(); }, 560);
+  }
 
   var praise = t(PRAISE_KEYS[(Math.random()*PRAISE_KEYS.length)|0]);
   say(praise + ' <span class="word-reveal">' + word.w + '</span>');
-  announce(t("announceCorrect",{word:word.w}));
+  announce(t("announceCorrect",{word:word.w}) + (hintEarned ? " " + (HINT_EARNED_LABEL[currentLang] || HINT_EARNED_LABEL.ko) : ""));
 
   scheduleAdvance(1900);
 }
 function onRevealAnswer(timedOut){
   var word = currentWord();
+  resetHintStreak();
   state.locked = true;
   stopQuestionTimer();
   word.missed = true;
@@ -3541,6 +3583,7 @@ function onRevealAnswer(timedOut){
   /* 단어·뜻풀이·예문 읽어주기는 뜻풀이가 도착한 뒤 뜻 창에서 이어서 읽는다 */
 }
 function showStageOver(){
+  resetHintStreak();
   state.playing = false;
   stopQuestionTimer();
   clearInterval(state.comboTimer);
@@ -3642,7 +3685,7 @@ function evaluatePath(path){
 
 /* ================= 힌트 토스트 ================= */
 var hintTimer = null, hintToken = 0;
-/* 뜻 창이 떠 있는 동안 읽어줄 문장들 (단어 → 풀이 → 예문). 듣기 버튼을
+/* 뜻 창이 떠 있는 동안 읽어줄 문장들 (단어 → 풀이 → 예문). 스피커 버튼을
    다시 눌러도 처음부터 모두 읽을 수 있게 들고 있는다. */
 var meaningSpeechParts = null;
 function hideHintToast(){
@@ -4010,12 +4053,12 @@ boardEl.addEventListener("pointercancel", function(){
 });
 
 /* ================= 버튼 ================= */
-$("btn-listen").addEventListener("click", replayCurrent);
 $("btn-hint").addEventListener("click", function(){
   ensureAudio();
   var word = currentWord();
-  if(!word || state.locked || word.hint) return;
+  if(!word || state.locked || word.hint || state.hints <= 0) return;
   word.hint = true; state.hintUsed++;
+  state.hints--; saveHintState();
   vibrate([16,40,16]);
   state.qStatus = word.w[0] + new Array(word.w.length).join(" ●");
   renderQuestion();
