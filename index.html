@@ -1408,6 +1408,46 @@
     #overlay-clear .sheet-btns{margin-top:6px}
     #overlay-clear .sheet-btns .btn-img{height:42px}
   }
+
+  /* ---------- 하단 박스 고정 · 설명창 미리 계산 ----------
+     하단 둥근 박스(캐릭터·점/안내 글자·하트·듣기)는 글자 양과 상관없이
+     넓이와 높이를 고정한다. 긴 안내는 fitQStatus가 박스 안에 들어갈
+     때까지 글자만 조금씩 줄여, 박스가 왔다 갔다 하지 않는다.
+     발음 표시(eq)도 글자 아래에 끼어 높이를 밀지 않도록 듣기 버튼
+     위 모서리에 겹쳐 둔다. */
+  .question-panel{
+    position:relative; flex:0 0 78px;
+    width:min(94vw,500px); height:78px; min-height:78px; max-height:78px;
+    padding:8px 12px; gap:10px; overflow:hidden;
+  }
+  .q-char{flex:0 0 56px; width:56px; height:56px}
+  .q-info{flex:1; min-width:0; height:100%; overflow:hidden;
+    display:flex; flex-direction:column; justify-content:center}
+  .q-status{font-size:14.5px; line-height:1.32; max-height:100%; overflow:hidden;
+    overflow-wrap:break-word}
+  .q-status .word-reveal{font-size:1.18em}
+  .question-panel .hearts img{width:22px; height:20px}
+  .question-panel .replay-btn .listen-img{height:44px}
+  .question-panel .eq{position:absolute; top:5px; right:16px; margin-top:0; height:11px}
+  .question-panel .eq i{height:3px}
+  @keyframes eqBounce{from{height:3px}to{height:11px}}
+  @media (max-height:720px){
+    .question-panel{flex-basis:66px; height:66px; min-height:66px; max-height:66px}
+    .q-char{flex-basis:48px; width:48px; height:48px}
+  }
+  @media (max-height:600px){
+    .question-panel{flex-basis:58px; height:58px; min-height:58px; max-height:58px}
+    .q-char{flex-basis:40px; width:40px; height:40px}
+    .question-panel .replay-btn .listen-img{height:38px}
+  }
+  /* 틀렸을 때 설명창: 안에서 풀이·번역을 다 받아 크기를 계산한 뒤
+     그 크기로 한 번에 띄운다. 넓게 떴다가 글자에 맞춰 줄어드는
+     폭 전환과 크기 확대 모션은 없앤다. */
+  .hint-toast.meaning-center{transition:none}
+  @keyframes meaningIn{
+    from{transform:translate(-50%,-46%); opacity:0}
+    to{transform:translate(-50%,-50%); opacity:1}
+  }
 </style>
 <script>
   /* 아이콘 그림이 한 번 실패하면(캐시에 남은 실패 응답 등) 새 주소로 한 번만 다시 받는다.
@@ -3717,7 +3757,26 @@ function makeBoard(level){
 }
 
 /* ================= 게임 화면 렌더 ================= */
-function say(html){ state.qStatus = html; var el = document.querySelector(".q-status"); if(el) el.innerHTML = html; }
+/* 하단 박스는 넓이·높이 고정이라, 안내가 길면 화면에 그리기 전에
+   박스 안에 들어갈 때까지 글자만 줄인다(박스 크기는 안 변한다). */
+function fitQStatus(){
+  var el = document.querySelector(".q-status");
+  if(!el || !el.parentNode) return;
+  el.style.fontSize = "";
+  var avail = el.parentNode.clientHeight;
+  if(!avail) return;
+  var size = 14.5;
+  while(el.scrollHeight > avail && size > 10.5){
+    size -= 0.5;
+    el.style.fontSize = size + "px";
+  }
+}
+window.addEventListener("resize", fitQStatus);
+function say(html){
+  state.qStatus = html;
+  var el = document.querySelector(".q-status");
+  if(el){ el.innerHTML = html; fitQStatus(); }
+}
 function announce(text){ $("live").textContent = text; }
 function setHost(){ /* 캐릭터 모션은 문제 패널·팝업 캐릭터가 담당 */ }
 function currentWord(){ return state.words[state.current]; }
@@ -3778,6 +3837,7 @@ function renderQuestion(breakHeart){
     + heartsHTML(breakHeart)
     + '<button type="button" class="replay-btn" id="btn-replay" aria-label="' + t("listenAgain") + '">' + LISTEN_IMG + '</button>';
   $("btn-replay").addEventListener("click", function(){ replayCurrent(); });
+  fitQStatus();
   updateHintUI();
 }
 function renderChips(){}
@@ -3954,6 +4014,9 @@ function presentQuestion(first){
   state.qStatus = new Array(word.w.length + 1).join("● ");
   hideHintToast();
   renderProgress(); renderQuestion(); renderChips(); renderStageHearts();
+  /* 틀렸을 때 설명창이 크기 계산까지 끝낸 채 바로 뜨도록, 문제를 내는
+     동안 풀이를 미리 받아 둔다(캐시에만 쌓이고 화면에는 안 나온다). */
+  fetchMeaning(word);
   startQuestionTimer();
   announce(t("question",{n:state.current+1}));
   /* 발음 자동 재생 (바로 풀 수 있게 글자판은 잠그지 않는다) */
@@ -4223,6 +4286,7 @@ function hideHintToast(){
   toast.classList.add("hidden");
   toast.classList.remove("meaning-center");
   toast.style.width = "";
+  toast.style.visibility = "";
 }
 /* 긴 풀이는 문장 단위로 끊어 한 문장씩 이어 읽는다 (음성 요청 길이 제한) */
 function speechChunks(text){
@@ -4302,6 +4366,12 @@ window.addEventListener("resize", fitMeaningToast);
 function showMeaningToast(word, onConfirm){
   var token = ++hintToken;
   var toast = $("hint-toast");
+  /* 풀이·번역이 다 도착해 크기를 계산할 때까지 창은 숨겨 둔다.
+     넓게 먼저 떴다가 글자 양에 맞춰 줄어드는 일이 없게 한다. */
+  toast.classList.add("hidden");
+  toast.classList.remove("meaning-center");
+  toast.style.width = "";
+  toast.style.visibility = "";
   var hintLang = currentUser ? countryOf(currentUser.country).hint : "ko";
   var isKorean = hintLang === "ko";
   var example = (word.g || "").trim();
@@ -4338,58 +4408,69 @@ function showMeaningToast(word, onConfirm){
     hideHintToast();
     if(onConfirm) onConfirm();
   });
-  $("hint-main").textContent = "풀이를 불러오는 중이에요…";
-  if(!isKorean) $("hint-sub").textContent = t("hintLoading");
-  function setSub(translated, sourceText){
-    if(token !== hintToken) return;
-    var sub = $("hint-sub");
-    if(!sub) return;
-    /* 번역에 실패해 원문이 그대로 돌아오면 중복 줄이 되므로 지운다 */
-    if(!translated || translated === sourceText){ sub.remove(); fitMeaningToast(); return; }
-    sub.textContent = translated;
-    fitMeaningToast();
-  }
-  fetchMeaning(word).then(function(meaning){
-    if(token !== hintToken) return;
-    var main = $("hint-main");
-    if(!main) return;
-    if(meaning.ko){
-      /* 한국어 풀이를 본문에, 자국어 줄에는 그 풀이의 번역을 넣는다 */
-      main.textContent = meaning.ko;
-      fitMeaningToast();
-      speakAll(meaning.ko);
-      if(!isKorean) translateText(meaning.ko, hintLang).then(function(tr){ setSub(tr, meaning.ko); });
-    } else if(meaning.en){
-      /* 한국어 풀이가 없는 단어는 영어 뜻을 한국어로 옮겨 본문에 넣는다 */
-      translateFrom(meaning.en, "en", "ko").then(function(tr){
-        if(token !== hintToken) return;
-        var el = $("hint-main");
-        if(el){
-          el.textContent = tr && tr !== meaning.en ? tr : meaning.en;
-          fitMeaningToast();
-          speakAll(el.textContent);
-        }
-      });
-      if(!isKorean){
-        if(hintLang === "en") setSub(meaning.en, null);
-        else translateFrom(meaning.en, "en", hintLang).then(function(tr){ setSub(tr, meaning.en); });
+  /* 본문 풀이와 자국어 줄을 모두 받아 온 뒤에야 창을 띄운다.
+     번역에 실패해 원문이 그대로 돌아오면 중복 줄이 되므로 자국어 줄은 뺀다. */
+  function prepareMeaning(){
+    return fetchMeaning(word).then(function(meaning){
+      if(meaning.ko){
+        /* 한국어 풀이를 본문에, 자국어 줄에는 그 풀이의 번역을 넣는다 */
+        if(isKorean) return { main:meaning.ko, sub:null };
+        return translateText(meaning.ko, hintLang).then(function(tr){
+          return { main:meaning.ko, sub:(tr && tr !== meaning.ko) ? tr : null };
+        });
       }
-    } else {
-      main.textContent = "풀이를 찾지 못했어요.";
-      fitMeaningToast();
-      speakAll(main.textContent);
-      if(!isKorean) translateText(word.w, hintLang).then(function(tr){ setSub(tr, word.w); });
-    }
-  });
-  toast.classList.add("meaning-center");
-  fitMeaningToast();
-  if(document.fonts && document.fonts.ready){
-    document.fonts.ready.then(function(){ if(token === hintToken) fitMeaningToast(); });
+      if(meaning.en){
+        /* 한국어 풀이가 없는 단어는 영어 뜻을 한국어로 옮겨 본문에 넣는다 */
+        var mainP = translateFrom(meaning.en, "en", "ko").then(function(tr){
+          return (tr && tr !== meaning.en) ? tr : meaning.en;
+        });
+        var subP = isKorean ? Promise.resolve(null)
+          : hintLang === "en" ? Promise.resolve(meaning.en)
+          : translateFrom(meaning.en, "en", hintLang).then(function(tr){
+              return (tr && tr !== meaning.en) ? tr : null;
+            });
+        return Promise.all([mainP, subP]).then(function(r){
+          return { main:r[0], sub:r[1] };
+        });
+      }
+      if(isKorean) return { main:"풀이를 찾지 못했어요.", sub:null };
+      return translateText(word.w, hintLang).then(function(tr){
+        return { main:"풀이를 찾지 못했어요.", sub:(tr && tr !== word.w) ? tr : null };
+      });
+    }).catch(function(){
+      return { main:"풀이를 찾지 못했어요.", sub:null };
+    });
   }
-  toast.classList.remove("hidden");
-  clearTimeout(hintTimer);
-  var confirmBtn = $("hint-confirm");
-  if(confirmBtn && confirmBtn.focus){ try{ confirmBtn.focus({ preventScroll:true }); }catch(e){} }
+  /* 글꼴까지 준비된 상태에서 재야 줄바꿈 계산이 어긋나지 않는다 */
+  var fontsReady = (document.fonts && document.fonts.ready)
+    ? document.fonts.ready : Promise.resolve();
+  var prepared = Promise.all([prepareMeaning(), fontsReady]).then(function(r){ return r[0]; });
+  /* 네트워크가 너무 느리면 무한정 기다리지 않고, 그때까지의 내용으로
+     크기를 확정해 띄운다(뜬 뒤에는 크기가 다시 바뀌지 않는다). */
+  var deadline = new Promise(function(resolve){
+    setTimeout(function(){ resolve(null); }, 5000);
+  });
+  Promise.race([prepared, deadline]).then(function(result){
+    if(token !== hintToken) return;
+    if(!result) result = { main:"풀이를 찾지 못했어요.", sub:null };
+    $("hint-main").textContent = result.main;
+    var sub = $("hint-sub");
+    if(sub){
+      if(result.sub) sub.textContent = result.sub;
+      else sub.remove();
+    }
+    /* 숨긴 채로 실제 크기를 먼저 계산하고, 같은 순간에 그 크기로 띄운다.
+       브라우저가 중간 크기를 그릴 틈이 없어 처음부터 맞는 크기로 보인다. */
+    toast.classList.add("meaning-center");
+    toast.style.visibility = "hidden";
+    toast.classList.remove("hidden");
+    fitMeaningToast();
+    toast.style.visibility = "";
+    clearTimeout(hintTimer);
+    var confirmBtn = $("hint-confirm");
+    if(confirmBtn && confirmBtn.focus){ try{ confirmBtn.focus({ preventScroll:true }); }catch(e){} }
+    speakAll(result.main);
+  });
 }
 function showHintToast(manual){
   var word = currentWord();
@@ -4399,6 +4480,7 @@ function showHintToast(manual){
   var toast = $("hint-toast");
   toast.classList.remove("meaning-center");
   toast.style.width = "";
+  toast.style.visibility = "";
   toast.innerHTML = '<div class="h-char">' + charHTML("pikiOrange","think") + '</div>'
     + '<div class="h-body"><div class="h-title">' + t("hintTitle") + '</div>'
     + '<div class="h-main" id="hint-main"></div><div class="h-sub" id="hint-sub"></div></div>'
