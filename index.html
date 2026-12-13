@@ -1346,6 +1346,13 @@
   }
   /* '음악 켜기' 같은 글자 라벨은 어떤 상태에서도 보이지 않는다 */
   #btn-bgm .bgm-label{display:none !important}
+  /* 아직 소리가 열리지 않았을 때는 글자 없이 스피커 그림만 살짝 뛰게 해
+     눌러야 음악이 시작되는 것을 알린다. 음악이 울리면 바로 멈춘다. */
+  #btn-bgm.needs-tap .bgm-img{animation:bgmIconPulse 1.15s ease-in-out infinite}
+  @keyframes bgmIconPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+  @media (prefers-reduced-motion: reduce){
+    #btn-bgm.needs-tap .bgm-img{animation:none}
+  }
   .edit-icon-btn{
     border:0; background:none; box-shadow:none; padding:0;
     backdrop-filter:none; -webkit-backdrop-filter:none;
@@ -4949,10 +4956,19 @@ $("btn-howto-close").addEventListener("click", function(){
 });
 /* 버튼을 누르는 순간(pointerdown)에는 화면 전체 터치 핸들러가 먼저 음악을 켜 버리므로,
    click 시점에 '이미 울리고 있다'고 판단해 곧바로 꺼 버리는 일이 있었다.
-   그래서 누르기 직전 상태가 무음이었는지를 버튼에서 먼저 기록해 둔다. */
-var bgmBtnWasAudible = null;
+   그래서 누르기 직전 상태가 무음이었는지를 버튼에서 먼저 기록해 둔다.
+   단, 한 번의 탭에서 pointerdown과 touchstart가 잇달아 오므로 처음 기록만 남긴다.
+   두 번째 이벤트에서 덮어쓰면 그사이 켜진 음악을 '원래 울리고 있었다'고 잘못 읽어
+   첫 탭이 음악을 꺼 버린다(스피커를 눌렀는데 음악이 사라지던 원인). */
+var bgmBtnWasAudible = null, bgmBtnTapAt = 0;
 ["pointerdown", "touchstart"].forEach(function(type){
-  $("btn-bgm").addEventListener(type, function(){ bgmBtnWasAudible = bgmAudible(); }, { passive:true });
+  $("btn-bgm").addEventListener(type, function(){
+    var now = Date.now();
+    if(bgmBtnWasAudible === null || now - bgmBtnTapAt > 1000){
+      bgmBtnWasAudible = bgmAudible();
+      bgmBtnTapAt = now;
+    }
+  }, { passive:true });
 });
 $("btn-bgm").addEventListener("click", function(){
   /* 켜짐 표시인데 아직 무음(자동재생 차단)인 상태에서 누르면 끄는 게 아니라 켠다.
