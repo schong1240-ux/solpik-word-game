@@ -117,6 +117,16 @@
     text-shadow:0 3px 0 rgba(122,95,181,.55),0 8px 22px rgba(80,60,150,.4)}
   #screen-intro.play .intro-title{animation:fadeUp .7s .7s 1 both}
   .intro-sub{margin:4px 0 0; font-weight:700; color:var(--ink); font-size:15.5px; animation:fadeUp .7s .85s both}
+  /* 인트로가 도는 동안에는 배경 그림(bg-world: 큰 피키들과 기차가 그려진 옛 장면)을
+     깔지 않는다. 그 위에 인트로 캐릭터가 또 올라가 두 인트로가 겹쳐 보였다.
+     인트로가 끝나면(#intro-motion에 hidden이 붙으면) 배경 그림이 돌아온다. */
+  body:has(#screen-intro:not(.hidden) #intro-motion:not(.hidden)){
+    background:
+      radial-gradient(70% 45% at 50% 62%, rgba(255,201,61,.20), transparent 70%),
+      radial-gradient(55% 40% at 85% 0%, rgba(56,182,255,.25), transparent 70%),
+      linear-gradient(180deg,#060f33,#0a1e56 55%,#0d2f6e);
+  }
+  body:has(#screen-intro:not(.hidden) #intro-motion:not(.hidden)) .cloud{display:none}
   @keyframes fadeUp{from{transform:translateY(18px);opacity:0}to{transform:translateY(0);opacity:1}}
   .big-btn{border:0; border-radius:999px; padding:15px 52px; margin-top:16px; font-family:"Jua",sans-serif;
     font-size:23px; color:#fff; background:linear-gradient(135deg,var(--accent),var(--accent2));
@@ -1315,7 +1325,9 @@
 <main>
   <!-- 인트로 + 메인 (한 화면: 모션이 끝나면 같은 화면에 메인 내용이 나타난다) -->
   <section id="screen-intro" class="screen" aria-label="시작하기">
-    <div class="intro-motion hidden" id="intro-motion">
+    <!-- hidden을 붙이지 않는다: 첫 페인트부터 인트로 배경 규칙(body:has)이 걸려
+         옛 배경 그림이 잠깐 비치지 않는다. 내용은 .play 전까지 visibility로 숨긴다. -->
+    <div class="intro-motion" id="intro-motion">
             <div class="intro-stage" id="intro-stage" aria-hidden="true"></div>
       <h1 class="intro-title">빵빵 한국어</h1>
     </div>
