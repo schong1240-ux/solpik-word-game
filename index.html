@@ -2372,7 +2372,7 @@ function speakOnline(text, token, onDone){
   a.src = url;
   try{
     /* 살짝 느리고 또렷하게, 음높이는 그대로 */
-    a.playbackRate = 0.828; /* 기존 0.92의 90% 속도 */ a.preservesPitch = true;
+    a.playbackRate = 0.736; /* 원래 0.92의 80% 속도 */ a.preservesPitch = true;
     a.mozPreservesPitch = true;
     a.webkitPreservesPitch = true;
   }catch(e){}
@@ -2418,7 +2418,7 @@ function speak(text, onDone){
   function utter(){
     if(done || fellBack || token !== speechToken) return;
     var u = new SpeechSynthesisUtterance(text);
-    u.lang = "ko-KR"; u.volume = 1; u.rate = 0.81; u.pitch = 1; /* 기존 0.9의 90% 속도 */
+    u.lang = "ko-KR"; u.volume = 1; u.rate = 0.72; u.pitch = 1; /* 원래 0.9의 80% 속도 */
     var v = defaultKoreanVoice();
     if(v) u.voice = v;
     u.onstart = function(){
