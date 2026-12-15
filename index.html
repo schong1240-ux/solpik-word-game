@@ -1471,7 +1471,9 @@
 </head>
 <body>
 <div id="sparkle-layer" aria-hidden="true"></div>
-<button type="button" id="btn-bgm" aria-pressed="true" aria-label="배경 음악"></button>
+<!-- 스피커 그림으로 시작한다(X 그림은 쓰지 않는다). 음악은 열리자마자
+     자동재생이 허용되는 브라우저에서는 바로, 막힌 브라우저에서는 첫 터치 즉시 시작된다. -->
+<button type="button" id="btn-bgm" aria-pressed="true" aria-label="배경 음악"><img class="bgm-img" src="data:image/webp;base64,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" alt="" draggable="false" /></button>
 <main>
   <!-- 인트로 + 메인 (한 화면: 모션이 끝나면 같은 화면에 메인 내용이 나타난다) -->
   <section id="screen-intro" class="screen" aria-label="시작하기">
@@ -2747,7 +2749,7 @@ function bgmScheduleStep(step, t0){
 function bgmTick(){
   if(!bgmOn || bgmScene === "game"){ stopBgm(); return; }
   if(!audioCtx || audioCtx.state !== "running") return; /* 자동재생이 막힌 동안은 쌓지 않는다 */
-  if(bgmNextTime < audioCtx.currentTime) bgmNextTime = audioCtx.currentTime + 0.06;
+  if(bgmNextTime < audioCtx.currentTime) bgmNextTime = audioCtx.currentTime + 0.02; /* 첫 음이 늦지 않게 */
   while(bgmNextTime < audioCtx.currentTime + 0.28){
     bgmScheduleStep(bgmStep, bgmNextTime);
     bgmStep++;
@@ -2756,11 +2758,20 @@ function bgmTick(){
 }
 function startBgm(){
   if(!bgmOn || bgmScene === "game") return; /* 게임 화면에서는 절대 시작하지 않는다 */
-  /* 아직 한 번도 터치하지 않았으면 AudioContext를 만들지 않는다.
-     터치 전에 만든 컨텍스트는 suspended로 굳어 첫 터치에도 안 열리는 기기가 있어,
-     첫 터치 순간에 만들어 바로 울리게 한다(그때 unlock 핸들러가 다시 부른다). */
-  if(!audioCtx && navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+  /* 처음부터 음악이 나오게: 자동재생이 허용된 브라우저(자주 방문한 주소 등)에서는
+     열리자마자 바로 시작한다. 허용 여부를 알 수 없거나 막힌 경우에는
+     터치 전에 AudioContext를 만들지 않는다. 터치 전에 만든 컨텍스트는
+     suspended로 굳어 첫 터치에도 안 열리는 기기가 있어, 첫 터치 순간에
+     만들어 바로 울리게 한다(그때 unlock 핸들러가 다시 부른다). */
+  if(!audioCtx && navigator.userActivation && !navigator.userActivation.hasBeenActive){
+    var policy = null;
+    try{ if(navigator.getAutoplayPolicy) policy = navigator.getAutoplayPolicy("audiocontext"); }catch(e){}
+    if(policy !== "allowed") return;
+  }
   var ctx = ensureAudio(); if(!ctx) return;
+  /* 이미 울리고 있으면 게인을 다시 건드리지 않는다. 한 번의 탭에서
+     pointerdown·touchend·click이 잇달아 와도 음량이 출렁이지 않는다. */
+  if(bgmTimer && ctx.state === "running"){ bgmTick(); renderBgmBtn(); return; }
   if(!bgmGain){
     bgmGain = ctx.createGain();
     bgmGain.gain.value = 0;
@@ -2787,7 +2798,7 @@ function startBgm(){
   }
   bgmGain.gain.cancelScheduledValues(now);
   bgmGain.gain.setValueAtTime(bgmGain.gain.value, now);
-  bgmGain.gain.linearRampToValueAtTime(1, now + 0.15); /* 터치 후 바로 크게 들리게 짧게 페이드인 */
+  bgmGain.gain.linearRampToValueAtTime(1, now + 0.05); /* 터치 즉시 크게 들리게 아주 짧게 페이드인 */
   if(!bgmTimer){ bgmNextTime = 0; bgmTick(); bgmTimer = setInterval(bgmTick, 90); }
   else bgmTick(); /* 이미 타이머가 돌고 있어도 첫 음을 다음 틱까지 기다리지 않는다 */
   renderBgmBtn();
@@ -2818,8 +2829,10 @@ function updateBgm(){
 function renderBgmBtn(){
   var btn = document.getElementById("btn-bgm");
   if(!btn) return;
-  /* 글자 라벨은 쓰지 않는다. 스피커 그림만 보여 주고,
-     소리가 아직 안 열린 상태인지는 aria-label로만 알린다. */
+  /* 글자 라벨은 쓰지 않고 스피커 그림만 보여 준다(X 그림은 쓰지 않는다).
+     사용자가 음악을 끈 경우에만 그림을 흐리게(off) 표시한다.
+     자동재생이 막혀 아직 소리가 안 열린 동안에는 그림이 살짝 뛰어
+     한 번 누르면 음악이 시작되는 것을 알린다. */
   var needsTap = bgmOn && bgmScene !== "game" && !bgmAudible();
   btn.classList.toggle("hidden", bgmScene === "game"); /* 게임 중엔 음악이 꺼져 버튼도 숨긴다 */
   btn.classList.toggle("off", !bgmOn);
@@ -2833,7 +2846,7 @@ function renderBgmBtn(){
     btn.innerHTML = sheetImg("btn-speaker", "bgm-img");
     img = btn.querySelector(".bgm-img");
   }
-  var src = sheetSrc(bgmOn ? "btn-speaker" : "btn-mute");
+  var src = sheetSrc("btn-speaker");
   if(img.getAttribute("src") !== src){
     delete img.dataset.retried;
     img.src = src;
@@ -5081,16 +5094,19 @@ $("btn-bgm").addEventListener("click", function(){
    모두 듣고, 한 번 실패해도 다음 터치에서 다시 시도한다(once로 묶지 않는다).
    이미 울리고 있으면 스케줄만 깨워 음량이 출렁이지 않게 한다. */
 function unlockAudioOnGesture(){
+  /* 배경 음악을 가장 먼저 시작해 첫 터치 즉시 들리게 하고,
+     발음(TTS) 열기는 그다음에 한다. 같은 터치 안이라 발음도 함께 열린다. */
+  var ctx = ensureAudio();
+  if(ctx){
+    /* iOS 등에서 소리 출력을 확실히 여는 무음 버퍼 재생 */
+    try{
+      var b = ctx.createBuffer(1, 1, 22050), src = ctx.createBufferSource();
+      src.buffer = b; src.connect(ctx.destination); src.start(0);
+    }catch(e){}
+    if(bgmOn && bgmScene !== "game") startBgm(); /* 게임 중에는 음악을 켜지 않는다 */
+    renderBgmBtn();
+  }
   primeSpeech(); /* 발음도 첫 터치에 열어 둬야 자동 재생이 막히지 않는다 */
-  var ctx = ensureAudio(); if(!ctx) return;
-  /* iOS 등에서 소리 출력을 확실히 여는 무음 버퍼 재생 */
-  try{
-    var b = ctx.createBuffer(1, 1, 22050), src = ctx.createBufferSource();
-    src.buffer = b; src.connect(ctx.destination); src.start(0);
-  }catch(e){}
-  if(!bgmOn || bgmScene === "game"){ renderBgmBtn(); return; } /* 게임 중에는 음악을 켜지 않는다 */
-  startBgm();
-  renderBgmBtn();
 }
 ["pointerdown", "touchstart", "touchend", "click", "keydown"].forEach(function(type){
   document.addEventListener(type, unlockAudioOnGesture, { passive:true });
