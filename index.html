@@ -1311,6 +1311,16 @@
     box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none}
   .cell{border:2.5px solid #d9a441; border-radius:15px;
     box-shadow:inset 0 -4px 0 rgba(168,96,24,.28), inset 0 2px 0 rgba(255,255,255,.85)}
+  /* 힌트: 첫 글자 칸을 반짝여 위치를 알려준다 */
+  .cell.hint-first{z-index:3; border-color:#ff8a00; color:#4a3200;
+    background:linear-gradient(160deg,#fff3a6,#ffc93d);
+    box-shadow:0 0 0 4px rgba(255,138,0,.45),0 0 22px rgba(255,201,61,.95),inset 0 2px 0 rgba(255,255,255,.9);
+    animation:hintFirstPulse .65s ease-in-out infinite}
+  .cell.hint-first::after{content:"★"; position:absolute; top:-13px; right:-7px; z-index:4;
+    font-size:22px; line-height:1; color:#ff8a00; text-shadow:0 2px 0 #fff,0 0 10px rgba(255,201,61,.95);
+    animation:hintFirstStar .65s ease-in-out infinite; pointer-events:none}
+  @keyframes hintFirstPulse{50%{transform:scale(1.14); box-shadow:0 0 0 7px rgba(255,138,0,.28),0 0 30px rgba(255,201,61,1),inset 0 2px 0 rgba(255,255,255,.9)}}
+  @keyframes hintFirstStar{50%{transform:translateY(-4px) scale(1.25) rotate(12deg)}}
   .animal-pop .pop-wrap{display:flex; flex-direction:column; align-items:center; gap:2px; opacity:0;
     filter:drop-shadow(0 0 22px rgba(255,214,120,.9)) drop-shadow(0 12px 16px rgba(0,0,0,.25))}
   .animal-pop .pop-wrap .ani{width:min(46%,168px); opacity:1; filter:none}
@@ -4043,6 +4053,7 @@ function presentQuestion(first){
   state.chances = 2; state.locked = false; state.pendingStart = null;
   state.qExpr = "cheer";
   state.qStatus = new Array(word.w.length + 1).join("● ");
+  clearHintFirst();
   hideHintToast();
   renderProgress(); renderQuestion(); renderChips(); renderStageHearts();
   /* 틀렸을 때 설명창이 크기 계산까지 끝낸 채 바로 뜨도록, 문제를 내는
@@ -4085,6 +4096,7 @@ function scheduleAdvance(delay){
 var popToken = 0;
 function clearGameVisuals(){
   popToken++;
+  if(typeof cellEls !== "undefined") clearHintFirst();
   var pop = $("animal-pop");
   if(pop){ pop.className = "animal-pop"; pop.innerHTML = ""; }
   var layer = $("popup-layer");
@@ -4145,6 +4157,7 @@ function onCorrect(path){
   if(state.hintStreak >= 5){ state.hintStreak = 0; state.hints++; hintEarned = true; }
   saveHintState();
   state.pendingStart = null;
+  clearHintFirst();
   hideHintToast();
 
   state.combo = (state.combo > 0 && Date.now() <= state.comboDeadline) ? state.combo + 1 : 1;
@@ -4185,6 +4198,7 @@ function onRevealAnswer(timedOut){
   stopQuestionTimer();
   word.missed = true;
   state.pendingStart = null;
+  clearHintFirst();
   hideHintToast();
   paintFoundPath(word.path, word, "#8f86b8");
   showMeaningToast(word, function(){
@@ -4643,6 +4657,16 @@ function snappedPath(start, cur){
   for(var k=0;k<=steps;k++) path.push({ r:start.r + sr*k, c:start.c + sc*k });
   return path;
 }
+function clearHintFirst(){
+  cellEls.forEach(function(row){ row.forEach(function(el){ el.classList.remove("hint-first"); }); });
+}
+function showHintFirst(word){
+  clearHintFirst();
+  if(!word || !word.path || !word.path.length) return;
+  var first = word.path[0];
+  var el = cellEls[first.r] && cellEls[first.r][first.c];
+  if(el) el.classList.add("hint-first");
+}
 function paintSelection(path){
   cellEls.forEach(function(row){ row.forEach(function(el){ el.classList.remove("sel"); }); });
   path.forEach(function(cell){ cellEls[cell.r][cell.c].classList.add("sel"); });
@@ -4714,6 +4738,7 @@ $("btn-hint").addEventListener("click", function(){
   vibrate([16,40,16]);
   state.qStatus = word.w[0] + new Array(word.w.length).join(" ●");
   renderQuestion();
+  showHintFirst(word);
   showHintToast(true);
 });
 $("btn-new").addEventListener("click", function(){
